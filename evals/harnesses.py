@@ -53,6 +53,26 @@ def served(model):
 STALLED = 600  # seconds with nothing new in the log: a server that hung, not a model that's slow
 
 
+SLOW = 1.0  # seconds for a health check: past this, a trial would time the link and not the model
+
+
+def ready(model):
+    """Refuses a trial on a local server that's slow to answer at all. The first check may wake it."""
+    if "base_url" not in model:
+        return
+    took = []
+    for _ in range(3):
+        start = time.monotonic()
+        try:
+            urllib.request.urlopen(model["base_url"] + "/health", timeout=30).close()
+        except OSError as error:
+            raise InfrastructureError(f"{model['name']}: no answer from {model['base_url']}: {error}") from error
+        took.append(time.monotonic() - start)
+    if min(took) > SLOW:
+        raise InfrastructureError(f"{model['name']}: {model['base_url']} takes {min(took):.1f}s to answer a"
+                                  " health check, so its runs would time out for the link's sake")
+
+
 def spawn(command, work, env, log, timeout):
     """Runs an agent, its output kept in the log. True if it ran out of time, and all of it is stopped."""
     with log.open("a") as out, log.with_suffix(".err").open("a") as err:

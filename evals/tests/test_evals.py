@@ -33,10 +33,14 @@ class Arithmetic(unittest.TestCase):
 
     def test_a_difference_weighs_tasks_not_runs(self):
         base = [row("a", False)] * 5 + [row("b", True)]
-        gain, low, high = report.difference(base, [row("a", True), row("b", True)])
+        gain, low, high, _ = report.difference(base, [row("a", True), row("b", True)])
         self.assertAlmostEqual(gain, 0.5)
         self.assertLessEqual(low, gain)
         self.assertGreaterEqual(high, gain)
+
+    def test_one_task_gives_no_interval(self):
+        found = report.difference([row("a", False)] * 5, [row("a", True)] * 5)
+        self.assertEqual(report.points(found), "+100 (too few tasks)")
 
     def test_no_gap_has_no_share_to_close(self):
         self.assertAlmostEqual(report.closed(0.4, 0.6, 0.8), 0.5)
@@ -170,6 +174,14 @@ class Isolation(unittest.TestCase):
         with mock.patch("urllib.request.urlopen", return_value=answer):
             with self.assertRaisesRegex(harnesses.InfrastructureError, "build is b2, pinned at b1"):
                 harnesses.served(model)
+
+
+class SlowServer(unittest.TestCase):
+    def test_a_trial_is_refused_on_a_server_that_is_slow_to_answer(self):
+        with mock.patch("urllib.request.urlopen"), \
+             mock.patch.object(harnesses.time, "monotonic", side_effect=[0, 4, 10, 13, 20, 22]):
+            with self.assertRaisesRegex(harnesses.InfrastructureError, "takes 2.0s"):
+                harnesses.ready({"name": "local", "base_url": "http://x"})
 
 
 if __name__ == "__main__":

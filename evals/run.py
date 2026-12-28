@@ -175,6 +175,7 @@ def run(options):
         print(f"{trial}/{plan['trials']} {name} {model['name']} {arm}", end=" ", file=sys.stderr, flush=True)
         log = out / "logs" / f"{name}-{model['name']}-{arm}-{trial}.jsonl"
         try:
+            harnesses.ready(model)
             row = attempt(found[name], arm, model, plan, log)
         except harnesses.InfrastructureError as error:
             # Not the model's doing, so not a row: carrying the set on tries it again.

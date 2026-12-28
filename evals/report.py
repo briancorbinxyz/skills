@@ -40,7 +40,7 @@ def difference(base, other, rounds=2000):
     gain = {name: rate(theirs[name]) - rate(mine[name]) for name in names}
     dice = random.Random(0)
     means = sorted(statistics.mean(gain[dice.choice(names)] for _ in names) for _ in range(rounds))
-    return statistics.mean(gain.values()), means[int(rounds * 0.025)], means[int(rounds * 0.975) - 1]
+    return statistics.mean(gain.values()), means[int(rounds * 0.025)], means[int(rounds * 0.975) - 1], len(names)
 
 
 def closed(local_none, local_best, frontier_none):
@@ -54,11 +54,15 @@ def percent(value):
     return "–" if value is None else f"{100 * value:.0f}%"
 
 
+FEW = 5  # with fewer tasks than this, resampling them gives an interval that looks sure and isn't
+
+
 def points(found):
     if found is None:
         return "–"
+    *found, tasks = found
     gain, low, high = (100 * value for value in found)
-    return f"{gain:+.0f} ({low:+.0f} to {high:+.0f})"
+    return f"{gain:+.0f} ({low:+.0f} to {high:+.0f})" if tasks >= FEW else f"{gain:+.0f} (too few tasks)"
 
 
 def share(rows, key):
@@ -67,7 +71,9 @@ def share(rows, key):
 
 def per_solved(rows):
     solved = sum(row["passed"] for row in rows)
-    return f"{sum(row['input'] + row['output'] for row in rows) / solved / 1000:.0f}k" if solved else "–"
+    # A run stopped at its time limit never says what it used, so the sum is a floor.
+    least = "≥" if any(row.get("late") for row in rows) else ""
+    return f"{least}{sum(row['input'] + row['output'] for row in rows) / solved / 1000:.0f}k" if solved else "–"
 
 
 def table(head, lines):
