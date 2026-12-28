@@ -1,0 +1,6 @@
+RELEASE_NOTES.md:3:1: no-item: 1.1.0 has no item (fix: - **A short headline.** A sentence or two.)
+release-notes/1.0.0.md:1:1: no-item: 1.0.0 has no item (fix: - **A short headline.** A sentence or two.)
+release-notes/1.1.0.md:1:51: number-named: names an issue or pull request by number (fix: say what changed for the reader)
+release-notes/1.1.0.md:1:1: previously-now: says what happened before, not what happens now (fix: Previously ...; now ...)
+release-notes/1.1.0.md:2:1: no-headline: an item has no bold headline (fix: - **A short headline.** A sentence or two.)
+release-notes/1.1.0.md:2:19: number-named: names a decision by number (fix: say what changed for the reader)
