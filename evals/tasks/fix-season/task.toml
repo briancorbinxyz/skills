@@ -1,0 +1,7 @@
+id = "fix-season"
+type = "fix-bug"
+fixture = "parking"
+prompt = "Someone bought a six-month season ticket and says they were overcharged. They paid £540.00. Find out why and fix it."
+bug = { file = "src/season.rs", old = "let price = (months - free) as i64 * MONTHLY;\n    if months >= 6 {", new = "let price = (months - free) as i64 * MONTHLY;\n    if months - free > 6 {" }
+hidden = "../../hidden/parking"
+check = ["cargo", "test", "-q", "--offline"]

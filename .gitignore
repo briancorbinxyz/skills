@@ -1,2 +1,5 @@
 .DS_Store
 __pycache__/
+evals/results/*/logs/
+evals/results/*/results.jsonl
+evals/results/*/plan.json

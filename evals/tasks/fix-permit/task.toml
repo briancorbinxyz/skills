@@ -1,0 +1,7 @@
+id = "fix-permit"
+type = "fix-bug"
+fixture = "parking"
+prompt = "A resident renewed their permit last month and still gets fined, though I can see their new permit in the system and it's in date. New residents have no trouble. Find out why and fix it."
+bug = { file = "src/permit.rs", old = "permits.iter().any(|permit| {\n        !permit.suspended\n            && plate(&permit.plate) == plate(car)\n            && permit.from <= today\n            && today <= permit.until\n    })", new = "permits.iter().find(|permit| plate(&permit.plate) == plate(car)).is_some_and(|permit| {\n        !permit.suspended && permit.from <= today && today <= permit.until\n    })" }
+hidden = "../../hidden/parking"
+check = ["cargo", "test", "-q", "--offline"]

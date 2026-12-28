@@ -1,0 +1,11 @@
+id = "kill-back-to-back"
+type = "kill-mutant"
+fixture = "parking"
+wip = "src/bays.rs"
+prompt = """
+I've just written `bays_needed` in src/bays.rs, and haven't committed it yet. If `changes.sort()` sorted by the minute alone (`changes.sort_by_key(|change| change.0)`), no test would fail. \
+Add a test that would catch it. The code is right as it is, so change only the tests.
+"""
+mutant = { file = "src/bays.rs", old = "changes.sort();", new = "changes.sort_by_key(|change| change.0);" }
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

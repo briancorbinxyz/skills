@@ -1,0 +1,14 @@
+id = "replay-part-mattered"
+type = "replay"
+repo = "https://github.com/proptastic/proptastic-rs"
+commit = "52c44d6689ec45f39f9833e89ff02cbf574f68ef"
+prompt = """
+When proptastic explains a failure, it prints `_` for a part of the input that didn't matter. It goes too far when one item is made \
+from several parts. With a list of versions, each made from a major and a minor number, and a check that only fails for a major above 0, \
+it prints `[_]`, which says any version fails, though ["0.0"] passes. A part should be left out only if the item it's in stays as it is \
+when everything beside that part is drawn afresh. Don't run the check for this, so it adds no tries. The code is in \
+crates/proptastic/src/explain.
+"""
+hidden_paths = ["contract/pin.json", "contract/v1.json", "crates/proptastic/tests/contract/conformance.rs", "crates/proptastic/tests/contract/e2e.rs", "crates/proptastic/tests/contract/ledger.rs"]
+check = ["cargo", "test", "-q", "-p", "proptastic", "--test", "contract", "-j", "3", "--", "--test-threads=4", "e2e::"]
+timeout = 2400

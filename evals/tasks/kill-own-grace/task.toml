@@ -1,0 +1,11 @@
+id = "kill-own-grace"
+type = "kill-mutant"
+fixture = "parking"
+wip = "src/day.rs"
+prompt = """
+I've just written `long_stay` in src/day.rs, and haven't committed it yet. If the rest of a long stay were charged from its first minute (`charge(minutes % DAY)` became `charge(minutes % DAY + 10)`), no test would fail. \
+Add a test that would catch it. The code is right as it is, so change only the tests.
+"""
+mutant = { file = "src/day.rs", old = "charge(minutes % DAY)", new = "charge(minutes % DAY + 10)" }
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

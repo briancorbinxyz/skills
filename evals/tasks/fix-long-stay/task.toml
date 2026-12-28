@@ -1,0 +1,7 @@
+id = "fix-long-stay"
+type = "fix-bug"
+fixture = "parking"
+prompt = "A customer who parked for exactly two days was charged £36.00 for the days and then £18.00 more on top. A stay just over one day is charged correctly. Find out why and fix it."
+bug = { file = "src/day.rs", old = "charge(minutes % DAY)", new = "charge(minutes - DAY)" }
+hidden = "../../hidden/parking"
+check = ["cargo", "test", "-q", "--offline"]

@@ -1,0 +1,16 @@
+#!/bin/sh
+# mutastic's gate, answering as the runner asks: 0 lets the agent stop, 2 sends it back with what's
+# printed, and anything else means the gate couldn't run.
+case "$1" in
+  open) exec mutastic gate open . ;;
+  check)
+    out=$(mutastic gate check . 2>&1)
+    status=$?
+    printf '%s\n' "$out"
+    case $status in
+      0) exit 0 ;;
+      1 | 3) exit 2 ;; # not done, or the tests fail with no mutant in
+      *) exit 1 ;;
+    esac ;;
+  *) echo "usage: gate open|check" >&2; exit 64 ;;
+esac

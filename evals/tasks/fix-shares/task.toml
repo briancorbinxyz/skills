@@ -1,0 +1,7 @@
+id = "fix-shares"
+type = "fix-bug"
+fixture = "parking"
+prompt = "Five friends split £10.04 and one of them was asked for £2.04 while everyone else paid £2.00. It should be as even as pence allow. Find out why and fix it."
+bug = { file = "src/split.rs", old = "each + i64::from(person < odd)", new = "each + if person == 0 { odd } else { 0 }" }
+hidden = "../../hidden/parking"
+check = ["cargo", "test", "-q", "--offline"]

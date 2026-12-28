@@ -1,0 +1,12 @@
+id = "replay-swift-gate"
+type = "replay"
+repo = "https://github.com/mutastic/mutastic-rs"
+commit = "1a4bd60a11ccf3e96bc5b5f8fe02267759d109c0"
+prompt = """
+`mutastic gate` in a Swift project lets the agent go without checking anything unless `MUTASTIC_SWIFT_ENGINE` is set, even with a Swift \
+edition installed. It should go to the Swift edition whenever one is named or installed, as every other command does there, and exit \
+with its status. With none, keep letting the agent go. The code is in crates/mutastic/src (cli.rs, swift.rs).
+"""
+hidden_paths = ["crates/mutastic/tests/front.rs"]
+check = ["cargo", "test", "-q", "-p", "mutastic", "--test", "front", "-j", "3", "--", "--test-threads=4", "swift"]
+timeout = 2400
