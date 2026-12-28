@@ -84,7 +84,9 @@ def export(task, commit, dest, paths=()):
                       capture_output=True).returncode:
         raise TaskError(f"{task['id']}: {source} has no commit {commit[:12]}. To get it: git -C {source} fetch")
     archive = subprocess.Popen(["git", "-C", str(source), "archive", commit, *paths], stdout=subprocess.PIPE)
-    subprocess.run(["tar", "-x", "-C", str(dest)], stdin=archive.stdout, check=True)
+    # -m: dated now. An archive's files carry the commit's date, and cargo, seeing files older than
+    # its last build, would grade that build in place of this workspace.
+    subprocess.run(["tar", "-x", "-m", "-C", str(dest)], stdin=archive.stdout, check=True)
     if archive.wait():
         raise TaskError(f"{task['id']}: couldn't read {commit[:12]} from {source}")
 
@@ -99,7 +101,7 @@ def edit(work, change):
 
 
 def lay(source, work):
-    shutil.copytree(source, work, dirs_exist_ok=True)
+    shutil.copytree(source, work, dirs_exist_ok=True, copy_function=shutil.copy)  # dated now, too
 
 
 def build(task, work):

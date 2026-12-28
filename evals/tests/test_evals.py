@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -85,6 +86,24 @@ class Graders(unittest.TestCase):
         _, work, _ = self.workspace("fix-charge")
         self.assertFalse((work / "tests" / "hidden.rs").exists())
         self.assertEqual(tasks.git(work, "rev-list", "--all", "--count").strip(), "1")
+
+
+class Dates(unittest.TestCase):
+    def test_an_exported_file_is_newer_than_a_build_made_before_it(self):
+        root = Path(tempfile.mkdtemp())
+        repo, dest = root / "repo", root / "dest"
+        repo.mkdir()
+        dest.mkdir()
+        (repo / "a.rs").write_text("a")
+        tasks.git(repo, "init", "-q")
+        tasks.git(repo, "add", "-A")
+        tasks.git(repo, "commit", "-qm", "old", "--date=2020-01-01T00:00:00Z")
+        with mock.patch.dict(os.environ, {"GIT_COMMITTER_DATE": "2020-01-01T00:00:00Z"}):
+            tasks.git(repo, "commit", "-q", "--amend", "--no-edit")
+        built = time.time() - 60
+        with mock.patch.object(tasks, "mirror", return_value=repo):
+            tasks.export({"id": "t", "repo": "x"}, tasks.git(repo, "rev-parse", "HEAD").strip(), dest)
+        self.assertGreater((dest / "a.rs").stat().st_mtime, built)
 
 
 class Scripted:
