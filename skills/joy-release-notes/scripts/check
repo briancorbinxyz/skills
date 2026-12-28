@@ -1,0 +1,171 @@
+#!/bin/sh
+# Checks release notes against the rules in ../SKILL.md that a script can judge.
+#
+#   scripts/check [--for X.Y.Z] [file ...]
+#
+# Run it from the project's root. With no files it reads RELEASE_NOTES.md and release-notes/*.md.
+# A file named for its release is all notes. In any other file each "## X.Y.Z" section is a
+# release's notes, and what is outside those sections (a guide to the voice, say) isn't read.
+# --for also fails when that release has no notes.
+#
+# Prints "file:line:col: rule-id: message (fix: what to do)". Exits 0 when clean, 1 with findings,
+# 2 when it could not run.
+
+set -eu
+
+usage() {
+  echo "usage: check [--for X.Y.Z] [file ...]" >&2
+  exit 2
+}
+
+version=
+while [ "$#" -gt 0 ]; do
+  case $1 in
+    --for)
+      [ "$#" -ge 2 ] || usage
+      version=$2
+      shift 2
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -*) usage ;;
+    *) break ;;
+  esac
+done
+
+if [ "$#" -eq 0 ]; then
+  for file in RELEASE_NOTES.md release-notes/*.md; do
+    [ -f "$file" ] && set -- "$@" "$file"
+  done
+fi
+
+if [ "$#" -eq 0 ]; then
+  if [ -n "$version" ]; then
+    echo "release-notes/$version.md:1:1: missing-notes: $version has no release notes (fix: write them from its changelog section)"
+    exit 1
+  fi
+  echo "check: no release notes here: no RELEASE_NOTES.md and no release-notes/*.md" >&2
+  exit 2
+fi
+
+for file in "$@"; do
+  if [ ! -r "$file" ] || [ -d "$file" ]; then
+    echo "check: can't read $file" >&2
+    exit 2
+  fi
+done
+
+# ./ keeps awk from reading a name such as a=b.md as an assignment.
+for file in "$@"; do
+  shift
+  case $file in
+    /* | ./*) set -- "$@" "$file" ;;
+    *) set -- "$@" "./$file" ;;
+  esac
+done
+
+LC_ALL=C awk -v wanted="$version" '
+  function report(line, col, rule, message, fix) {
+    printf "%s:%d:%d: %s: %s (fix: %s)\n", name, line, col, rule, message, fix
+    findings++
+  }
+
+  # An item is read whole, as "Previously" and its "now" can be lines apart.
+  function end_item(    text, before) {
+    if (!item_line) return
+    text = tolower(item)
+    before = match(text, /(^|[^a-z])previously[^a-z]/)
+    if (before && substr(text, before + 11) !~ /(^|[^a-z])(now|no longer)([^a-z]|$)/)
+      report(item_line, 1, "previously-now", "says what happened before, not what happens now", "Previously ...; now ...")
+    item_line = 0
+    item = ""
+  }
+
+  function start_release(version, line) {
+    end_release()
+    release = version
+    release_line = line
+    items = 0
+    if (version == wanted) found = 1
+  }
+
+  function end_release() {
+    end_item()
+    if (release != "" && !items)
+      report(release_line, 1, "no-item", release " has no item", "- **A short headline.** A sentence or two.")
+    release = ""
+  }
+
+  # Every match of pattern in the line, code spans left out by the caller.
+  function numbers(text, pattern, what,    from, at) {
+    from = 1
+    while (match(substr(text, from), pattern)) {
+      at = from + RSTART - 1
+      # The pattern takes the character before the number; point past it.
+      report(FNR, at + (substr(text, at, 1) ~ /[^A-Za-z0-9#]/), "number-named", "names " what, "say what changed for the reader")
+      from = at + RLENGTH
+    }
+  }
+
+  FNR == 1 {
+    end_release()
+    name = FILENAME
+    sub(/^\.\//, "", name)
+    base = name
+    sub(/.*\//, "", base)
+    whole = base ~ /^v?[0-9]+\.[0-9]+.*\.md$/
+    fenced = 0
+    if (whole) {
+      sub(/^v/, "", base)
+      sub(/\.md$/, "", base)
+      start_release(base, 1)
+    }
+  }
+
+  /^(```|~~~)/ { fenced = !fenced; next }
+  fenced { next }
+
+  !whole && /^## / {
+    end_release()
+    heading = $2
+    gsub(/^\[?v?|\]$/, "", heading)
+    if (heading ~ /^[0-9]+\.[0-9]+/) start_release(heading, FNR)
+    next
+  }
+
+  release == "" { next }
+
+  {
+    # Code is kept the same length but blanked, so columns hold and `#123` in code is let be.
+    text = $0
+    while (match(text, /`[^`]*`/))
+      text = substr(text, 1, RSTART - 1) sprintf("%" RLENGTH "s", "") substr(text, RSTART + RLENGTH)
+  }
+
+  /^([-*]|•) / || /^\*\*/ {
+    end_item()
+    items++
+    item_line = FNR
+    if ($0 !~ /^(([-*]|•) +)?\*\*[^*]/)
+      report(FNR, 1, "no-headline", "an item has no bold headline", "- **A short headline.** A sentence or two.")
+  }
+
+  {
+    numbers(text, "(^|[^A-Za-z0-9&])#[0-9]+", "an issue or pull request by number")
+    numbers(tolower(text), "(^|[^a-z0-9])decisions? [0-9]+", "a decision by number")
+  }
+
+  /^[ \t]*$/ { end_item() }
+  item_line { item = item " " text }
+
+  END {
+    end_release()
+    if (wanted != "" && !found) {
+      if (whole) name = "release-notes/" wanted ".md"
+      report(1, 1, "missing-notes", wanted " has no release notes", "write them from its changelog section")
+    }
+    exit findings > 0
+  }
+' "$@"

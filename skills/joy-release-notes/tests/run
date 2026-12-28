@@ -1,0 +1,48 @@
+#!/bin/sh
+# Runs scripts/check on the fixtures: clean notes pass, and each rule bites.
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+check=$here/../scripts/check
+failed=0
+
+# expect <name> <exit status> <output> <directory> [argument ...]
+expect() {
+  name=$1 status=$2 output=$3 directory=$4
+  shift 4
+  got_status=0
+  got=$(cd "$directory" && "$check" "$@" 2>&1) || got_status=$?
+  if [ "$got_status" = "$status" ] && [ "$got" = "$output" ]; then
+    echo "ok: $name"
+  else
+    printf 'FAILED: %s (exit %s, expected %s)\n%s\n' "$name" "$got_status" "$status" "$got"
+    failed=1
+  fi
+}
+
+empty=$(mktemp -d)
+trap 'rm -rf "$empty"' EXIT
+pass=$here/fixtures/pass
+fail=$here/fixtures/fail
+
+expect "clean notes" 0 "" "$pass"
+expect "a release that has notes" 0 "" "$pass" --for 1.1.0
+expect "every rule" 1 "$(cat "$fail/expected")" "$fail"
+expect "a missing release" 1 \
+  "release-notes/2.0.0.md:1:1: missing-notes: 2.0.0 has no release notes (fix: write them from its changelog section)" \
+  "$pass" --for 2.0.0
+expect "a missing section" 1 \
+  "RELEASE_NOTES.md:1:1: missing-notes: 2.0.0 has no release notes (fix: write them from its changelog section)" \
+  "$pass" --for 2.0.0 RELEASE_NOTES.md
+expect "a project with no notes" 2 \
+  "check: no release notes here: no RELEASE_NOTES.md and no release-notes/*.md" "$empty"
+expect "a file that isn't there" 2 "check: can't read gone.md" "$pass" gone.md
+
+# Every rule-id SKILL.md cites is one the checker has, and the reverse; missing-notes is --for's.
+# shellcheck disable=SC2016 # the backquotes are Markdown's
+cited=$(grep -oE '`[a-z]+-[a-z]+`(, `[a-z]+-[a-z]+`)*$' "$here/../SKILL.md" | grep -oE '[a-z]+-[a-z]+' | sort -u)
+known=$(grep -oE '"[a-z]+-[a-z]+"' "$check" | tr -d '"' | grep -vx missing-notes | sort -u)
+if [ "$cited" = "$known" ]; then echo "ok: rule ids match"; else
+  printf 'FAILED: rule ids\ncited: %s\nknown: %s\n' "$cited" "$known"
+  failed=1
+fi
+exit "$failed"
