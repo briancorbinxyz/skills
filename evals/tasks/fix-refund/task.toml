@@ -1,0 +1,7 @@
+id = "fix-refund"
+type = "fix-bug"
+fixture = "parking"
+prompt = "A customer says their refund receipt shows a charge. It was a small refund, 40p; bigger ones print fine. Find out why and fix it."
+bug = { file = "src/receipt.rs", old = "let sign = if pence < 0 { \"-\" } else { \"\" };\n    let pence = pence.unsigned_abs();", new = "let sign = if pence <= -100 { \"-\" } else { \"\" };\n    let pence = pence.unsigned_abs();" }
+hidden = "../../hidden/parking"
+check = ["cargo", "test", "-q", "--offline"]

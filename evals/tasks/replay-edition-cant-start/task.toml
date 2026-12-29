@@ -1,0 +1,15 @@
+id = "replay-edition-cant-start"
+type = "replay"
+repo = "https://github.com/mutastic/mutastic-rs"
+commit = "d5b2793219fecd8af4f0a4b2c9c4cec4e4ea9ee3"
+prompt = """
+When the Java or Swift edition can't start, mutastic exits 1, which CI reads as a score below the threshold. Make it exit 2. Run the \
+Swift edition once with `--version` before the command, and a Java edition once when it's fetched. One that can't start ends the run \
+with 2 and `mutastic: the Swift edition at <path> couldn't start: ` (or `the Java edition at <path>`) on stderr, followed by what it \
+said on stderr. If it said nothing, that's `it exited 1, saying nothing`, or `a signal ended it`. Remove a fetched Java release that \
+can't start, so the next run fetches it again. An edition that starts and scores low must still exit 1. The code is in \
+crates/mutastic/src (java.rs, swift.rs).
+"""
+hidden_paths = ["crates/mutastic/tests/front.rs"]
+check = ["cargo", "test", "-q", "-p", "cargo-mutastic", "--test", "front", "-j", "3", "--", "--test-threads=4", "cant_start"]
+timeout = 2400

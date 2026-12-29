@@ -1,0 +1,7 @@
+id = "fix-overlap"
+type = "fix-bug"
+fixture = "parking"
+prompt = "Two bookings for the same bay were let through, though they clashed. When I swapped the order they were entered in, the clash was caught. Find out why and fix it."
+bug = { file = "src/bays.rs", old = "a.start < b.end && b.start < a.end", new = "a.start < b.end && b.start < a.end && a.start <= b.start" }
+hidden = "../../hidden/parking"
+check = ["cargo", "test", "-q", "--offline"]

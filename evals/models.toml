@@ -1,0 +1,18 @@
+# The models on trial. One with a base_url is local: it costs nothing, and its `pin` holds the
+# runtime it was measured on. A server that's running anything else is refused, since results from
+# two runtimes aren't one result. key_env names the variable that holds the server's key.
+
+[qwen]
+model = "qwen4-35b-a3b"
+base_url = "http://llama-5090:8080"
+key_env = "LLAMA_API_KEY"
+
+[qwen.pin]
+build = "b12977-1579b02"
+weights = "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf"
+context = 131072
+
+# The frontier reference: Claude Code's own login. Each row in results.jsonl records the model that
+# answered, since the alias moves.
+[opus]
+model = "opus"

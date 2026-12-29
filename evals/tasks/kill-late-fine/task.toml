@@ -1,0 +1,11 @@
+id = "kill-late-fine"
+type = "kill-mutant"
+fixture = "parking"
+wip = "src/fine.rs"
+prompt = """
+I've just written `fine_due` in src/fine.rs, and haven't committed it yet. If `day < LATE_DAYS` became `day <= LATE_DAYS`, no test would fail. \
+Add a test that would catch it. The code is right as it is, so change only the tests.
+"""
+mutant = { file = "src/fine.rs", old = "day < LATE_DAYS", new = "day <= LATE_DAYS" }
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

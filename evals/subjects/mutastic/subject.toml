@@ -1,0 +1,6 @@
+# The mutastic skill, as tasticlabs/plugins ships it, and mutastic's own gate. The gate checks the
+# lines a task changed, so it's for tasks on a single crate that change some.
+skill_name = "mutastic"
+skill = "~/Code/tasticlabs-plugins/plugins/mutastic/skills/mutastic"
+gate = "gate"
+types = ["kill-mutant", "fix-bug"]

@@ -1,0 +1,11 @@
+id = "kill-cap"
+type = "kill-mutant"
+fixture = "parking"
+wip = "src/charge.rs"
+prompt = """
+I've just written `charge` in src/charge.rs, and haven't committed it yet. If `.min(DAY_CAP)` were lost, no test would fail. \
+Add a test that would catch it. The code is right as it is, so change only the tests.
+"""
+mutant = { file = "src/charge.rs", old = "(hours * HOURLY).min(DAY_CAP)", new = "hours * HOURLY" }
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

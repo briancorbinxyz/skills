@@ -1,0 +1,13 @@
+id = "replay-rerun-tries"
+type = "replay"
+repo = "https://github.com/proptastic/proptastic-rs"
+commit = "5e7d000990968cc9348d883e6acded505a82e053"
+prompt = """
+A failure found with `PROPTASTIC_TRIES=20000` doesn't come back from the `rerun:` line we print. That line gives only the seed, and a \
+default run makes 100 tries. Make the line keep the settings that shaped the run: `PROPTASTIC_TRIES`, `PROPTASTIC_PROFILE`, \
+`PROPTASTIC_CERTAINTY` and `PROPTASTIC_INCOMPLETE`, in that order, whenever the run's environment set them. On cargo's line they go \
+after the seed, as in `PROPTASTIC_SEED=0x14 PROPTASTIC_TRIES=20000 cargo test ...`. The code is in crates/proptastic.
+"""
+hidden_paths = ["crates/proptastic/tests/report.rs", "crates/proptastic/tests/report/rerun.rs"]
+check = ["cargo", "test", "-q", "-p", "proptastic", "--test", "report", "-j", "3", "--", "--test-threads=4", "rerun"]
+timeout = 2400

@@ -1,0 +1,11 @@
+id = "kill-free-month"
+type = "kill-mutant"
+fixture = "parking"
+wip = "src/season.rs"
+prompt = """
+I've just written `season_ticket` in src/season.rs, and haven't committed it yet. If `months / 12` became `months / 13`, no test would fail. \
+Add a test that would catch it. The code is right as it is, so change only the tests.
+"""
+mutant = { file = "src/season.rs", old = "months / 12", new = "months / 13" }
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

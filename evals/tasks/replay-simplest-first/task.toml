@@ -1,0 +1,13 @@
+id = "replay-simplest-first"
+type = "replay"
+repo = "https://github.com/proptastic/proptastic-rs"
+commit = "315fdbd5e471225b1dbaf84b2932af7bd774838f"
+prompt = """
+proptastic's "fails for any" line names draws that did matter. Five waits that must add up to under 9 shrink to [0, 0, 0, 0, 9], and \
+it says "fails for any" of draws that only fail from a threshold up, because each draw is only tried afresh at random. Try each draw at \
+its simplest value first, before the fresh random tries. The random tries must stay as they were, so a seed still gives the same inputs \
+and the same counterexample. The code is in crates/proptastic/src/explain.rs.
+"""
+hidden_paths = ["contract/pin.json", "contract/v1.json", "crates/proptastic/tests/contract/conformance.rs", "crates/proptastic/tests/contract/e2e.rs", "crates/proptastic/tests/contract/ledger.rs", "crates/proptastic/tests/goldens/one_draw_named.txt"]
+check = ["cargo", "test", "-q", "-p", "proptastic", "--test", "contract", "-j", "3", "--", "--test-threads=4", "e2e::"]
+timeout = 2400

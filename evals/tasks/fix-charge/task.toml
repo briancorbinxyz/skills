@@ -1,0 +1,7 @@
+id = "fix-charge"
+type = "fix-bug"
+fixture = "parking"
+prompt = "The till is short. A car that stayed 65 minutes paid £2.50, and it should have been £5.00. Find out why and fix it."
+bug = { file = "src/charge.rs", old = "let hours = minutes.div_ceil(60) as i64;", new = "let hours = (minutes - GRACE).div_ceil(60) as i64;" }
+hidden = "../../hidden/parking"
+check = ["cargo", "test", "-q", "--offline"]

@@ -1,0 +1,11 @@
+id = "kill-last-day"
+type = "kill-mutant"
+fixture = "parking"
+wip = "src/permit.rs"
+prompt = """
+I've just written `covered` in src/permit.rs, and haven't committed it yet. If `today <= permit.until` became `today < permit.until`, no test would fail. \
+Add a test that would catch it. The code is right as it is, so change only the tests.
+"""
+mutant = { file = "src/permit.rs", old = "today <= permit.until", new = "today < permit.until" }
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

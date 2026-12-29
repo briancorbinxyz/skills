@@ -1,0 +1,13 @@
+id = "replay-bare-install"
+type = "replay"
+repo = "https://github.com/mutastic/mutastic-rs"
+commit = "d9df53445a617d0043d166c117302670328a0d3f"
+prompt = """
+scripts/install.sh exits 2 in a container, after it has installed mutastic, because `SHELL` isn't set there and the script runs under \
+`set -u`. It should install with only a `PATH`, and print the PATH line that works in any shell when it doesn't know which one. With no \
+`HOME`, and no `MUTASTIC_HOME` and `MUTASTIC_BIN_DIR` to use in its place, it should exit 1 and say exactly: `mutastic: HOME isn't set: \
+set it, or MUTASTIC_HOME and MUTASTIC_BIN_DIR, to say where mutastic goes`.
+"""
+hidden_paths = ["crates/mutastic/tests/front.rs"]
+check = ["cargo", "test", "-q", "-p", "cargo-mutastic", "--test", "front", "-j", "3", "--", "--test-threads=4", "install"]
+timeout = 2400

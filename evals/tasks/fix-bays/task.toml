@@ -1,0 +1,7 @@
+id = "fix-bays"
+type = "fix-bug"
+fixture = "parking"
+prompt = "The planner says we need more bays than we do on busy days. Yesterday it asked for 14 when I counted 9 cars in at the busiest minute. Quiet days look right. Find out why and fix it."
+bug = { file = "src/bays.rs", old = "changes.sort();", new = "changes.sort_by_key(|&(minute, change)| (minute, -change));" }
+hidden = "../../hidden/parking"
+check = ["cargo", "test", "-q", "--offline"]
