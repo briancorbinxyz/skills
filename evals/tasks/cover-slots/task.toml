@@ -1,0 +1,20 @@
+id = "cover-slots"
+type = "cover"
+fixture = "depot"
+wip = "src/slots.rs"
+prompt = """
+I've just written src/slots.rs, and haven't committed it yet. It has only one test, in tests/depot.rs. Add the tests it needs, so \
+that if anyone later breaks something its comments promise, a test fails. The code is right as it is, so change only the tests.
+"""
+mutants = [
+    { file = "src/slots.rs", old = "from < to", new = "from <= to" },
+    { file = "src/slots.rs", old = "    booked.sort();\n", new = "" },
+    { file = "src/slots.rs", old = "until - at >= least", new = "until - at > least" },
+    { file = "src/slots.rs", old = "open.1 - at >= least", new = "open.1 - at > least" },
+    { file = "src/slots.rs", old = "at = at.max(to + clean)", new = "at = to + clean" },
+    { file = "src/slots.rs", old = "to + clean", new = "to" },
+    { file = "src/slots.rs", old = "from.min(open.1)", new = "from" },
+    { file = "src/slots.rs", old = "from.min(open.1)", new = "from.saturating_sub(clean).min(open.1)" },
+]
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

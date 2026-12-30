@@ -1,0 +1,23 @@
+id = "cover-stock"
+type = "cover"
+fixture = "depot"
+wip = "src/stock.rs"
+prompt = """
+I've just written src/stock.rs, and haven't committed it yet. It has only one test, in tests/depot.rs. Add the tests it needs, so \
+that if anyone later breaks something its comments promise, a test fails. The code is right as it is, so change only the tests.
+"""
+mutants = [
+    { file = "src/stock.rs", old = "Some(lot) => lot.count += count,\n            None", new = "Some(lot) => {\n                lot.count += count;\n                lot.expires = expires;\n            }\n            None" },
+    { file = "src/stock.rs", old = "filter(|lot| lot.expires >= day + KEEPS).map", new = "filter(|lot| lot.expires > day + KEEPS).map" },
+    { file = "src/stock.rs", old = "        if count > self.free(day) {", new = "        if count >= self.free(day) {" },
+    { file = "src/stock.rs", old = "        self.lots.sort_by_key(|lot| (lot.expires, lot.id));\n", new = "" },
+    { file = "src/stock.rs", old = "(lot.expires, lot.id)", new = "(lot.expires, std::cmp::Reverse(lot.id))" },
+    { file = "src/stock.rs", old = "self.lots.iter_mut().filter(|lot| lot.expires >= day + KEEPS) {", new = "self.lots.iter_mut() {" },
+    { file = "src/stock.rs", old = "                lot.count += count;\n", new = "" },
+    { file = "src/stock.rs", old = "self.held.retain(|held| held.0 != order);\n        back", new = "back" },
+    { file = "src/stock.rs", old = "self.held.retain(|held| held.0 != order);\n        sent.sort();", new = "sent.sort();" },
+    { file = "src/stock.rs", old = "Some((_, total)) => *total += count", new = "Some((_, total)) => *total = count" },
+    { file = "src/stock.rs", old = "        sent.sort();\n", new = "" },
+]
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

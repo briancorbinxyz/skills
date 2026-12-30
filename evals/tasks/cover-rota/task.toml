@@ -1,0 +1,20 @@
+id = "cover-rota"
+type = "cover"
+fixture = "depot"
+wip = "src/rota.rs"
+prompt = """
+I've just written src/rota.rs, and haven't committed it yet. It has only one test, in tests/depot.rs. Add the tests it needs, so \
+that if anyone later breaks something its comments promise, a test fails. The code is right as it is, so change only the tests.
+"""
+mutants = [
+    { file = "src/rota.rs", old = ".iter().rev()", new = ".iter()" },
+    { file = "src/rota.rs", old = "c.from <= at", new = "c.from < at" },
+    { file = "src/rota.rs", old = "at < c.to", new = "at <= c.to" },
+    { file = "src/rota.rs", old = "at < self.start ||", new = "(at < self.start && !self.covers.iter().any(|c| (c.from..c.to).contains(&at))) ||" },
+    { file = "src/rota.rs", old = "(at - self.start) / self.shift", new = "at / self.shift" },
+    { file = "src/rota.rs", old = "..=limit", new = "..limit" },
+    { file = "src/rota.rs", old = "self.on_call(time) != now)", new = "self.on_call(time) != now || (time >= self.start && (time - self.start) % self.shift == 0))" },
+    { file = "src/rota.rs", old = "turn as usize % self.names.len()", new = "(turn as usize).min(self.names.len() - 1)" },
+]
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

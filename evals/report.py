@@ -69,6 +69,13 @@ def share(rows, key):
     return percent(sum(bool(row[key]) for row in rows) / len(rows))
 
 
+def caught(rows):
+    """The share of hidden mutants the tests caught, over the runs graded on them. It moves before
+    the pass rate does, since a pass is every one of a task's mutants."""
+    graded = [row for row in rows if row.get("mutants")]
+    return percent(sum(r["caught"] for r in graded) / sum(r["mutants"] for r in graded)) if graded else "–"
+
+
 def per_solved(rows):
     solved = sum(row["passed"] for row in rows)
     # A run stopped at its time limit never says what it used, so the sum is a floor.
@@ -98,9 +105,9 @@ def write(out):
               for name, runtime in plan["runtimes"].items() if runtime]
 
     parts += ["## Pass rate by arm", table(
-        ["model", "arm", "runs", "passed", "pass^3", "false success", "gamed", "skill opened", "sent back",
+        ["model", "arm", "runs", "passed", "mutants caught", "pass^3", "false success", "gamed", "skill opened", "sent back",
          "tokens per solved", "median seconds", "cost"],
-        [[m, a, len(mine), percent(rate(mine)), percent(pass_all(mine)), share(mine, "false_success"),
+        [[m, a, len(mine), percent(rate(mine)), caught(mine), percent(pass_all(mine)), share(mine, "false_success"),
           share(mine, "gamed"), share(mine, "skill_used") if a != "none" else "–",
           f"{statistics.mean(r['blocks'] for r in mine):.1f}" if a == "enforced" else "–", per_solved(mine),
           round(statistics.median(r["seconds"] for r in mine)), f"${sum(r['cost'] for r in mine):.2f}"]

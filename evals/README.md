@@ -27,6 +27,9 @@ Nothing the agent can see, and no model's opinion:
 
 - **`kill-mutant`**: the agent's tests pass on the code, and fail with the mutant in. Changing the
   code fails it.
+- **`cover`**: the agent is asked to test a module it's given, and isn't told what's missed. Its tests
+  pass on the code, and fail with each of about ten hidden mutants in, one at a time. The report
+  also gives the share of mutants caught, which moves before the pass rate does.
 - **`fix-bug`**: hidden tests, laid over the workspace once the agent has stopped.
 - **`replay`**: a past fix in a public repo, from the commit before it, graded by the fix's own tests.
   The workspace has one commit, so the fix isn't in its history.

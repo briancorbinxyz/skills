@@ -1,0 +1,20 @@
+id = "cover-pages"
+type = "cover"
+fixture = "depot"
+wip = "src/pages.rs"
+prompt = """
+I've just written src/pages.rs, and haven't committed it yet. It has only one test, in tests/depot.rs. Add the tests it needs, so \
+that if anyone later breaks something its comments promise, a test fails. The code is right as it is, so change only the tests.
+"""
+mutants = [
+    { file = "src/pages.rs", old = "from <= 3", new = "from <= 2" },
+    { file = "src/pages.rs", old = "from <= 3", new = "from <= 4" },
+    { file = "src/pages.rs", old = "to + 2 >= pages", new = "to + 1 >= pages" },
+    { file = "src/pages.rs", old = "to + 2 >= pages", new = "to + 3 >= pages" },
+    { file = "src/pages.rs", old = "page.clamp(1, pages.max(1))", new = "page.max(1)" },
+    { file = "src/pages.rs", old = "page.clamp(1, pages.max(1))", new = "page.min(pages.max(1))" },
+    { file = "src/pages.rs", old = "per_page.max(1)).max(1)", new = "per_page.max(1))" },
+    { file = "src/pages.rs", old = "page.saturating_sub(around)", new = "page.saturating_sub(around.min(1))" },
+]
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

@@ -1,0 +1,21 @@
+id = "cover-backoff"
+type = "cover"
+fixture = "depot"
+wip = "src/backoff.rs"
+prompt = """
+I've just written src/backoff.rs, and haven't committed it yet. It has only one test, in tests/depot.rs. Add the tests it needs, so \
+that if anyone later breaks something its comments promise, a test fails. The code is right as it is, so change only the tests.
+"""
+mutants = [
+    { file = "src/backoff.rs", old = "next > TRIES", new = "next >= TRIES" },
+    { file = "src/backoff.rs", old = "next <= 1", new = "next < 1" },
+    { file = "src/backoff.rs", old = "theirs > PATIENCE", new = "theirs >= PATIENCE" },
+    { file = "src/backoff.rs", old = "Some(ours.max(theirs))", new = "Some(theirs)" },
+    { file = "src/backoff.rs", old = "Some(ours.max(theirs))", new = "Some(ours.max(theirs).min(LONGEST))" },
+    { file = "src/backoff.rs", old = ".min(LONGEST)", new = "" },
+    { file = "src/backoff.rs", old = "FIRST << (next - 2)", new = "FIRST * (next as u64 - 1)" },
+    { file = "src/backoff.rs", old = "(1..=TRIES)", new = "(1..TRIES)" },
+    { file = "src/backoff.rs", old = "each + wait(next, None).unwrap_or(0)", new = "each.max(wait(next, None).unwrap_or(0))" },
+]
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

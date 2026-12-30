@@ -1,0 +1,20 @@
+id = "cover-merge"
+type = "cover"
+fixture = "depot"
+wip = "src/merge.rs"
+prompt = """
+I've just written src/merge.rs, and haven't committed it yet. It has only one test, in tests/depot.rs. Add the tests it needs, so \
+that if anyone later breaks something its comments promise, a test fails. The code is right as it is, so change only the tests.
+"""
+mutants = [
+    { file = "src/merge.rs", old = "our.or(their)", new = "our" },
+    { file = "src/merge.rs", old = "our.or(their)", new = "their.or(our)" },
+    { file = "src/merge.rs", old = "conflicts.push(key.clone());", new = "if our.is_some() && their.is_some() { conflicts.push(key.clone()); }" },
+    { file = "src/merge.rs", old = "conflicts.push(key.clone());", new = "if was.is_some() { conflicts.push(key.clone()); }" },
+    { file = "src/merge.rs", old = "if our == their {", new = "if our == their && was.is_some() {" },
+    { file = "src/merge.rs", old = ".chain(theirs.keys())", new = "" },
+    { file = "src/merge.rs", old = "if our == was {", new = "if our == was && their.is_some() {" },
+    { file = "src/merge.rs", old = "if their == was {", new = "if their == was && our.is_some() {" },
+]
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

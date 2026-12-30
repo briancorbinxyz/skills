@@ -1,0 +1,23 @@
+id = "cover-csv"
+type = "cover"
+fixture = "depot"
+wip = "src/csv.rs"
+prompt = """
+I've just written src/csv.rs, and haven't committed it yet. It has only one test, in tests/depot.rs. Add the tests it needs, so \
+that if anyone later breaks something its comments promise, a test fails. The code is right as it is, so change only the tests.
+"""
+mutants = [
+    { file = "src/csv.rs", old = "line += usize::from(c == '\\n');\n", new = "\n" },
+    { file = "src/csv.rs", old = "Wrong::Open(opened)", new = "Wrong::Open(line)" },
+    { file = "src/csv.rs", old = "if quoted || c == '\"'", new = "if c == '\"'" },
+    { file = "src/csv.rs", old = "if quoted || c == '\"'", new = "if quoted" },
+    { file = "src/csv.rs", old = "Some('\\r') if chars.peek() == Some(&'\\n') => {}", new = "Some('\\r') => {}" },
+    { file = "src/csv.rs", old = "if quoted || !field.is_empty() || !row.is_empty()", new = "if !field.is_empty() || !row.is_empty()" },
+    { file = "src/csv.rs", old = "if quoted || !field.is_empty() || !row.is_empty()", new = "if quoted || !field.is_empty()" },
+    { file = "src/csv.rs", old = "row.push(take(&mut field));\n                quoted = false;", new = "row.push(take(&mut field));" },
+    { file = "src/csv.rs", old = "                quoted = false;\n                line += 1;", new = "                line += 1;" },
+    { file = "src/csv.rs", old = "                quoted = false;\n                line += 1;", new = "                quoted = false;" },
+    { file = "src/csv.rs", old = "            Some(c) => field.push(c),\n        }\n    }", new = "            Some(' ') if field.is_empty() => {}\n            Some(c) => field.push(c),\n        }\n    }" },
+]
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

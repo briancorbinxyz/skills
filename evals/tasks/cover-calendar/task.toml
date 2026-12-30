@@ -1,0 +1,22 @@
+id = "cover-calendar"
+type = "cover"
+fixture = "depot"
+wip = "src/calendar.rs"
+prompt = """
+I've just written src/calendar.rs, and haven't committed it yet. It has only one test, in tests/depot.rs. Add the tests it needs, so \
+that if anyone later breaks something its comments promise, a test fails. The code is right as it is, so change only the tests.
+"""
+mutants = [
+    { file = "src/calendar.rs", old = "== Service::Express { 5 }", new = "== Service::Express { 6 }" },
+    { file = "src/calendar.rs", old = "minute >= CUT_OFF", new = "minute > CUT_OFF" },
+    { file = "src/calendar.rs", old = "while !works(at, service, holidays) {\n        at += 1;\n    }\n    for", new = "if !works(at, service, holidays) {\n        at += 1;\n    }\n    for" },
+    { file = "src/calendar.rs", old = "        while !works(at, service, holidays) {", new = "        if !works(at, service, holidays) {" },
+    { file = "src/calendar.rs", old = "        while !works(at, service, holidays) {", new = "        while !works(at, service, &[]) {" },
+    { file = "src/calendar.rs", old = "        while !works(at, service, holidays) {", new = "        while !works(at, Service::Standard, holidays) {" },
+    { file = "src/calendar.rs", old = "due + 1..=came", new = "due..=came" },
+    { file = "src/calendar.rs", old = "due + 1..=came", new = "due + 1..came" },
+    { file = "src/calendar.rs", old = ".filter(|&day| works(day, service, holidays)).count()", new = ".count()" },
+    { file = "src/calendar.rs", old = ".filter(|&day| works(day, service, holidays))", new = ".filter(|&day| works(day, service, &[]))" },
+]
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

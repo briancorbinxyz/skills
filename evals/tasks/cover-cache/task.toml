@@ -1,0 +1,20 @@
+id = "cover-cache"
+type = "cover"
+fixture = "depot"
+wip = "src/cache.rs"
+prompt = """
+I've just written src/cache.rs, and haven't committed it yet. It has only one test, in tests/depot.rs. Add the tests it needs, so \
+that if anyone later breaks something its comments promise, a test fails. The code is right as it is, so change only the tests.
+"""
+mutants = [
+    { file = "src/cache.rs", old = "now >= entry.until", new = "now > entry.until" },
+    { file = "src/cache.rs", old = "self.entries.push(entry);", new = "self.entries.insert(at, entry);" },
+    { file = "src/cache.rs", old = "self.entries.push(entry);", new = "self.entries.push(Entry { until: now + self.ttl, ..entry });" },
+    { file = "src/cache.rs", old = "        self.entries.retain(|e| e.key != key);\n", new = "" },
+    { file = "src/cache.rs", old = "            self.entries.retain(|e| now < e.until);\n", new = "" },
+    { file = "src/cache.rs", old = "now < e.until", new = "now <= e.until" },
+    { file = "src/cache.rs", old = "self.entries.remove(0);", new = "self.entries.pop();" },
+    { file = "src/cache.rs", old = "if self.size > 0", new = "if self.size < usize::MAX" },
+]
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

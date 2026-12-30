@@ -3,4 +3,4 @@
 skill_name = "mutastic"
 skill = "~/Code/tasticlabs-plugins/plugins/mutastic/skills/mutastic"
 gate = "gate"
-types = ["kill-mutant", "fix-bug"]
+types = ["kill-mutant", "cover", "fix-bug"]
