@@ -1,0 +1,23 @@
+id = "cover-glob"
+type = "cover"
+fixture = "depot"
+wip = "src/glob.rs"
+prompt = """
+I've just written src/glob.rs, and haven't committed it yet. It has only one test, in tests/depot.rs. Add the tests it needs, so \
+that if anyone later breaks something its comments promise, a test fails. The code is right as it is, so change only the tests.
+"""
+mutants = [
+    { file = "src/glob.rs", old = "position(|&c| c == '/').unwrap_or(path.len())", new = "position(|&c| c == '/').unwrap_or(path.len()).max(1).min(path.len())" },
+    { file = "src/glob.rs", old = "(0..=most)", new = "(1..=most)" },
+    { file = "src/glob.rs", old = "(0..=path.len())", new = "(1..=path.len())" },
+    { file = "src/glob.rs", old = "['?', rest @ ..] => !path.is_empty() && path[0] != '/' &&", new = "['?', rest @ ..] => !path.is_empty() &&" },
+    { file = "src/glob.rs", old = "                !path.is_empty() && path[0] != '/' && has", new = "                !path.is_empty() && has" },
+    { file = "src/glob.rs", old = "path.first() == Some(plain) && from(rest, &path[1..]),\n        ['[', inside", new = "path.first() == Some(&'\\\\') && from(&pattern[1..], &path[1..]) || path.first() == Some(plain) && from(rest, &path[1..]),\n        ['[', inside" },
+    { file = "src/glob.rs", old = "None => path.first() == Some(&'[') && from(inside, &path[1..])", new = "None => false" },
+    { file = "src/glob.rs", old = "let end = 1 + chars.iter().skip(1).position(|&c| c == ']')?;", new = "let end = chars.iter().position(|&c| c == ']')?;" },
+    { file = "src/glob.rs", old = "*low <= c &&", new = "*low < c &&" },
+    { file = "src/glob.rs", old = "c <= *high", new = "c < *high" },
+    { file = "src/glob.rs", old = "(*low <= c && c <= *high) || has(rest, c)", new = "*low <= c && c <= *high" },
+]
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

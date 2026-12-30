@@ -1,0 +1,20 @@
+id = "cover-allocate"
+type = "cover"
+fixture = "depot"
+wip = "src/allocate.rs"
+prompt = """
+I've just written src/allocate.rs, and haven't committed it yet. It has only one test, in tests/depot.rs. Add the tests it needs, so \
+that if anyone later breaks something its comments promise, a test fails. The code is right as it is, so change only the tests.
+"""
+mutants = [
+    { file = "src/allocate.rs", old = "(i.due, i.id)", new = "(i.due, std::cmp::Reverse(i.id))" },
+    { file = "src/allocate.rs", old = "(i.due, i.id)", new = "i.due" },
+    { file = "src/allocate.rs", old = " || invoices.len() == 1", new = "" },
+    { file = "src/allocate.rs", old = "invoices.len() == 1", new = "invoices.len() <= 2" },
+    { file = "src/allocate.rs", old = "fees + owed > 0", new = "owed > 0" },
+    { file = "src/allocate.rs", old = "fees + owed > 0", new = "fees + owed >= 0" },
+    { file = "src/allocate.rs", old = "let fees = left.min(invoice.fees);", new = "let fees = (left - invoice.owed).clamp(0, invoice.fees);" },
+    { file = "src/allocate.rs", old = "        left -= fees;\n", new = "" },
+]
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

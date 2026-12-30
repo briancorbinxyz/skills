@@ -1,0 +1,26 @@
+id = "cover-lockers"
+type = "cover"
+fixture = "depot"
+wip = "src/lockers.rs"
+prompt = """
+I've just written src/lockers.rs, and haven't committed it yet. It has only one test, in tests/depot.rs. Add the tests it needs, so \
+that if anyone later breaks something its comments promise, a test fails. The code is right as it is, so change only the tests.
+"""
+mutants = [
+    { file = "src/lockers.rs", old = " && self.sizes[n] >= size", new = " && self.sizes[n] > size" },
+    { file = "src/lockers.rs", old = "min_by_key(|&n| (self.sizes[n], n))", new = "min()" },
+    { file = "src/lockers.rs", old = "min_by_key(|&n| (self.sizes[n], n))", new = "min_by_key(|&n| (self.sizes[n], std::cmp::Reverse(n)))" },
+    { file = "src/lockers.rs", old = "        if self.parcels.iter().flatten().any(|p| p.id == id) {\n            return None;\n        }\n", new = "" },
+    { file = "src/lockers.rs", old = "        if now > parcel.until {", new = "        if now >= parcel.until {" },
+    { file = "src/lockers.rs", old = "        if now > parcel.until {\n            return Err(No::Expired);\n        }\n        if parcel.wrong >= TRIES {\n            return Err(No::Locked);\n        }", new = "        if parcel.wrong >= TRIES {\n            return Err(No::Locked);\n        }\n        if now > parcel.until {\n            return Err(No::Expired);\n        }" },
+    { file = "src/lockers.rs", old = "parcel.wrong >= TRIES", new = "parcel.wrong > TRIES" },
+    { file = "src/lockers.rs", old = "if parcel.wrong == TRIES {", new = "if parcel.wrong > TRIES {" },
+    { file = "src/lockers.rs", old = "parcel.until += 1440;", new = "parcel.until = now + 1440;" },
+    { file = "src/lockers.rs", old = "                parcel.wrong = 0;\n", new = "" },
+    { file = "src/lockers.rs", old = "!parcel.extended && ", new = "" },
+    { file = "src/lockers.rs", old = "!parcel.extended && now <= parcel.until", new = "!parcel.extended" },
+    { file = "src/lockers.rs", old = "is_some_and(|p| now > p.until)", new = "is_some_and(|p| now >= p.until)" },
+    { file = "src/lockers.rs", old = "        gone.sort();\n", new = "" },
+]
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

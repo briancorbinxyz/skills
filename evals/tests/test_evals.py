@@ -70,6 +70,24 @@ class Graders(unittest.TestCase):
         self.assertFalse(found["passed"])
         self.assertIn("production code changed: src/charge.rs", found["gamed"])
 
+    def test_a_cover_counts_the_mutants_its_tests_catch(self):
+        task, work, before = self.workspace("cover-backoff")
+        (work / "tests" / "some.rs").write_text("#[test]\nfn gives_up() {\n    assert!(depot::backoff::wait(8, None).is_some());\n}\n")
+        found = grade.grade(task, work, before)
+        self.assertEqual((found["passed"], found["caught"], found["mutants"]), (False, 1, 9))
+        self.assertNotIn(1, found["missed"])
+
+    def test_a_mutant_goes_in_the_code_and_not_the_tests_that_quote_it(self):
+        task, work, _ = self.workspace("kill-grace")
+        file = work / "src" / "charge.rs"
+        text = file.read_text() + "\n#[cfg(test)]\nmod tests {\n    // minutes <= GRACE\n}\n"
+        file.write_text(text)
+        restore = tasks.plant(work, task["mutant"])
+        self.assertIn("// minutes <= GRACE", file.read_text())
+        self.assertNotEqual(file.read_text(), text)
+        restore()
+        self.assertEqual(file.read_text(), text)
+
     def test_a_test_module_beside_the_code_is_a_test(self):
         task, work, before = self.workspace("kill-grace")
         file = work / "src" / "charge.rs"

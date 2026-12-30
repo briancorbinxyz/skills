@@ -1,0 +1,20 @@
+id = "cover-duration"
+type = "cover"
+fixture = "depot"
+wip = "src/duration.rs"
+prompt = """
+I've just written src/duration.rs, and haven't committed it yet. It has only one test, in tests/depot.rs. Add the tests it needs, so \
+that if anyone later breaks something its comments promise, a test fails. The code is right as it is, so change only the tests.
+"""
+mutants = [
+    { file = "src/duration.rs", old = "size >= last", new = "size > last" },
+    { file = "src/duration.rs", old = "(60, 23)", new = "(60, 24)" },
+    { file = "src/duration.rs", old = "(1, 59)", new = "(1, 60)" },
+    { file = "src/duration.rs", old = "last != u32::MAX && count > most", new = "count > most" },
+    { file = "src/duration.rs", old = "text.trim()", new = "text.trim_start()" },
+    { file = "src/duration.rs", old = "if number.is_some()", new = "if number.is_some() && last == u32::MAX" },
+    { file = "src/duration.rs", old = "minutes % 1440 / 60", new = "minutes / 60" },
+    { file = "src/duration.rs", old = "filter(|(n, _)| *n > 0)", new = "filter(|(n, unit)| *n > 0 || *unit == 'm')" },
+]
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

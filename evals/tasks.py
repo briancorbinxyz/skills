@@ -1,6 +1,7 @@
 """The tasks: reading them, building each trial's fresh workspace, and solving one with its reference."""
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -9,8 +10,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CACHE = Path(os.environ.get("SPARKS_EVALS_CACHE", Path.home() / ".cache" / "sparks-evals"))
-TYPES = ("kill-mutant", "fix-bug", "replay", "custom")
-FIELDS = {"id", "type", "prompt", "fixture", "repo", "commit", "wip", "bug", "mutant", "hidden",
+TYPES = ("kill-mutant", "cover", "fix-bug", "replay", "custom")
+FIELDS = {"id", "type", "prompt", "fixture", "repo", "commit", "wip", "bug", "mutant", "mutants", "hidden",
           "hidden_from", "hidden_paths", "check", "reference", "protected", "timeout", "notes"}
 
 
@@ -47,7 +48,7 @@ def verify(task):
         raise TaskError(f"{where}: type is one of {', '.join(TYPES)}, not {task['type']}")
     if ("fixture" in task) == ("repo" in task):
         raise TaskError(f"{where}: needs a fixture, or a repo and commit, and not both")
-    needs = {"kill-mutant": ["mutant", "reference"], "fix-bug": ["bug", "hidden"],
+    needs = {"kill-mutant": ["mutant", "reference"], "cover": ["mutants", "reference"], "fix-bug": ["bug", "hidden"],
              "replay": ["repo", "commit", "hidden_paths"], "custom": ["reference"]}[task["type"]]
     for field in needs:
         if field not in task:
@@ -98,6 +99,19 @@ def edit(work, change):
     if text.count(change["old"]) != 1:
         raise TaskError(f"{change['file']}: {change['old']!r} is there {text.count(change['old'])} times, not once")
     file.write_text(text.replace(change["old"], change["new"]))
+
+
+def plant(work, change):
+    """Puts a mutant in the code, and not in a Rust test module below it, which may quote the same
+    line. Gives back what takes it out again."""
+    file = work / change["file"]
+    text = file.read_text()
+    module = re.search(r"^\s*#\[cfg\(test\)\]", text, flags=re.M)
+    code, rest = (text[:module.start()], text[module.start():]) if module else (text, "")
+    if code.count(change["old"]) != 1:
+        raise TaskError(f"{change['file']}: {change['old']!r} is there {code.count(change['old'])} times, not once")
+    file.write_text(code.replace(change["old"], change["new"]) + rest)
+    return lambda: file.write_text(text)
 
 
 def lay(source, work):

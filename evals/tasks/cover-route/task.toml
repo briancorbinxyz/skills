@@ -1,0 +1,23 @@
+id = "cover-route"
+type = "cover"
+fixture = "depot"
+wip = "src/route.rs"
+prompt = """
+I've just written src/route.rs, and haven't committed it yet. It has only one test, in tests/depot.rs. Add the tests it needs, so \
+that if anyone later breaks something its comments promise, a test fails. The code is right as it is, so change only the tests.
+"""
+mutants = [
+    { file = "src/route.rs", old = "driven + stop.drive > DRIVE", new = "driven + stop.drive >= DRIVE" },
+    { file = "src/route.rs", old = "            now += REST;\n            driven = 0;", new = "            now += REST;" },
+    { file = "src/route.rs", old = "            now += REST;\n", new = "" },
+    { file = "src/route.rs", old = "starts - arrives >= REST", new = "starts - arrives > REST" },
+    { file = "src/route.rs", old = "starts - arrives >= REST", new = "starts > arrives" },
+    { file = "src/route.rs", old = "starts - arrives >= REST", new = "starts - arrives + stop.work >= REST" },
+    { file = "src/route.rs", old = "            now += REST;\n            driven = 0;\n        }\n        driven += stop.drive;", new = "            now += REST;\n            driven = 0;\n        } else {\n            driven += stop.drive;\n        }" },
+    { file = "src/route.rs", old = "late: starts > stop.closes", new = "late: starts >= stop.closes" },
+    { file = "src/route.rs", old = "late: starts > stop.closes", new = "late: now > stop.closes" },
+    { file = "src/route.rs", old = "(0..=latest)", new = "(0..latest)" },
+    { file = "src/route.rs", old = "(0..=latest).rev()", new = "(0..=latest)" },
+]
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

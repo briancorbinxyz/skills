@@ -1,0 +1,21 @@
+id = "cover-bucket"
+type = "cover"
+fixture = "depot"
+wip = "src/bucket.rs"
+prompt = """
+I've just written src/bucket.rs, and haven't committed it yet. It has only one test, in tests/depot.rs. Add the tests it needs, so \
+that if anyone later breaks something its comments promise, a test fails. The code is right as it is, so change only the tests.
+"""
+mutants = [
+    { file = "src/bucket.rs", old = "cost > self.capacity", new = "cost >= self.capacity" },
+    { file = "src/bucket.rs", old = "self.filled += gained * self.every;", new = "self.filled = now;" },
+    { file = "src/bucket.rs", old = "self.filled = self.filled.max(now);", new = "self.filled += gained * self.every;" },
+    { file = "src/bucket.rs", old = "self.filled.max(now)", new = "now" },
+    { file = "src/bucket.rs", old = "cost <= self.tokens", new = "cost < self.tokens" },
+    { file = "src/bucket.rs", old = "(cost - self.tokens) * self.every", new = "cost * self.every" },
+    { file = "src/bucket.rs", old = "ready - now.max(self.filled)", new = "ready - self.filled" },
+    { file = "src/bucket.rs", old = "now.saturating_sub(self.filled)", new = "now.wrapping_sub(self.filled)" },
+    { file = "src/bucket.rs", old = "self.tokens + gained >= self.capacity", new = "self.tokens + gained > self.capacity" },
+]
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]

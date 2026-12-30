@@ -1,0 +1,21 @@
+id = "cover-postage"
+type = "cover"
+fixture = "depot"
+wip = "src/postage.rs"
+prompt = """
+I've just written src/postage.rs, and haven't committed it yet. It has only one test, in tests/depot.rs. Add the tests it needs, so \
+that if anyone later breaks something its comments promise, a test fails. The code is right as it is, so change only the tests.
+"""
+mutants = [
+    { file = "src/postage.rs", old = "weight <= *limit", new = "weight < *limit" },
+    { file = "src/postage.rs", old = ".div_ceil(5)", new = " / 5" },
+    { file = "src/postage.rs", old = "discount >= FREE_OVER", new = "discount > FREE_OVER" },
+    { file = "src/postage.rs", old = "goods - discount >=", new = "goods >=" },
+    { file = "src/postage.rs", old = "        total = 0;\n", new = "        return Some(0);\n" },
+    { file = "src/postage.rs", old = "if parcels.iter().any(|p| p.remote) {", new = "for _ in parcels.iter().filter(|p| p.remote) {" },
+    { file = "src/postage.rs", old = ".any(|p| p.remote)", new = ".all(|p| p.remote)" },
+    { file = "src/postage.rs", old = "parcel.grams.max(", new = "parcel.grams.min(" },
+    { file = "src/postage.rs", old = "let weight = charged(parcel);", new = "let weight = charged(parcel);\n        if goods - discount >= FREE_OVER {\n            continue;\n        }" },
+]
+reference = "reference"
+check = ["cargo", "test", "-q", "--offline"]
